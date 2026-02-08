@@ -1,0 +1,140 @@
+{
+  "name": "AI Meeting Architect",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-368, 0],
+      "id": "da72244a-63d5-4c41-a615-7357fa8a6fed",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b52c607-5e7f-43c6-b32c-5777d674965c",
+              "name": "Click the box type notes",
+              "value": "Rahul said budget is 5k and deadline is friday. Sarah needs to fix the api bug ASAP. Next meeting is on monday at 10am.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-128, 0],
+      "id": "2c386f67-cbd2-484c-a482-6f2defe0fc0a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional secretary. Summarize these messy notes into a clean list of Action Items:\n\n {{ $json['Click the box type notes'] }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [48, 0],
+      "id": "f5f23a55-768f-4751-b106-4f55b7b7326d",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [-32, 208],
+      "id": "2ad4f1f2-b7a4-4f35-a55b-fd5966a9492f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "CREDENTIAL_ID_REMOVED",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "user@example.com",
+        "subject": "Smart meeting summary",
+        "html": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [368, 16],
+      "id": "13fa1303-bb56-4bc8-abe6-483ce1544d56",
+      "name": "Send email",
+      "webhookId": "818cd0c5-4ae7-4cbf-a9be-aadc7505f40f",
+      "credentials": {
+        "smtp": {
+          "id": "CREDENTIAL_ID_REMOVED",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "aa93286c-081d-404d-bb8a-ebd17a786339",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "INSTANCE_ID_REMOVED"
+  },
+  "id": "S3LUCUswSoohK822",
+  "tags": []
+}
